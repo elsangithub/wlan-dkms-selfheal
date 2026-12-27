@@ -1,5 +1,5 @@
 #!/bin/sh
-# Self-healing DKMS auto-rebuild for MediaTek Wi-Fi drivers (mt7663 / mt7668)
+# Self-healing DKMS auto-rebuild for Wi-Fi drivers (mt7663 / mt7668 / rtl8189fs)
 # Runs at boot after kernel upgrades (e.g. Armbian Ophub armbian-update).
 # Strictly offline: compiles from /usr/src/ and skips if already installed.
 set -u
@@ -10,7 +10,7 @@ FAIL_MARKER="/var/lib/wlan-dkms-selfheal.failed-${KVER}"
 BUILD_DIR="/lib/modules/${KVER}/build"
 MOD_DIR="${BUILD_DIR}/scripts/mod"
 MODPOST_BIN="${MOD_DIR}/modpost"
-TARGETS="mt7663 mt7668"
+TARGETS="mt7663 mt7668 rtl8189fs"
 
 log() {
     msg="[$(date '+%Y-%m-%d %H:%M:%S')] [wlan-dkms-selfheal] $*"
