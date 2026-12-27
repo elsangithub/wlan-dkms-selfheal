@@ -43,6 +43,24 @@ chmod +x manage.sh
 sudo ./manage.sh install
 ```
 
+## Cara Kerja & Penjelasan Fitur
+
+### Skrip Otomatis saat Boot (`wlan-dkms-selfheal.sh`)
+- **Keluar cepat di boot normal:** memeriksa `/var/lib/dkms/` untuk `mt7663`, `mt7668`, dan `rtl8189fs`. Jika semua modul yang ada sudah `: installed` untuk `$(uname -r)`, skrip langsung keluar tanpa overhead.
+- **Anti *reboot loop*:** jika build gagal untuk suatu kernel, skrip membuat `/var/lib/wlan-dkms-selfheal.failed-$(uname -r)` dan melewati percobaan otomatis berikutnya untuk kernel tersebut.
+- **Cek kernel headers:** memerlukan `/lib/modules/$(uname -r)/build/include`. Jika belum ada, mencatat pesan di log dan keluar tanpa reboot.
+- **Self-heal `modpost`:** jika biner `scripts/mod/modpost` di kernel headers tidak cocok dengan glibc lokal, skrip mengompilasinya ulang secara otomatis sebelum menjalankan DKMS.
+- **Rebuild offline & auto-reboot 1×:** menjalankan `dkms autoinstall -k $(uname -r)` dan `depmod -a`, lalu reboot otomatis 1× jika berhasil.
+
+### Menu / Subcommand Pengelola (`manage.sh` → `wlan-dkms-selfheal`)
+| Fitur | Mode | Penjelasan |
+| :--- | :--- | :--- |
+| **`install`** | Lokal | Memasang skrip worker (`/usr/local/sbin/wlan-dkms-selfheal.sh`), unit systemd (`/etc/systemd/system/wlan-dkms-selfheal.service`), dan dirinya sendiri (`/usr/local/sbin/wlan-dkms-selfheal`), lalu `daemon-reload` dan `enable`. |
+| **`update`** | Online | Mengunduh tarball `main` terbaru dari GitHub ke direktori sementara (`mktemp -d`), memperbarui semua file terpasang, menjalankan `daemon-reload`, lalu membersihkan folder sementara otomatis. |
+| **`status`** | Offline | Menampilkan status `enabled`, daftar `TARGETS` aktif, output `systemctl status`, dan 30 baris terakhir `/var/log/wlan-dkms-selfheal.log`. |
+| **`reset`** | Offline | Menghapus `/var/lib/wlan-dkms-selfheal.failed-$(uname -r)` dan langsung menjalankan service tanpa perlu reboot. Dipakai setelah penyebab build gagal diperbaiki. Langsung keluar jika semua target sudah `: installed`; jika belum, mulai build offline dan auto-reboot 1× saat sukses. |
+| **`uninstall`** | Offline | Menonaktifkan service, menghapus unit systemd, skrip worker, seluruh marker `failed-*`, serta `/usr/local/sbin/wlan-dkms-selfheal`, lalu `daemon-reload`. |
+
 ## Update / Ganti Kernel (Armbian Ophub, Wi-Fi only)
 ```bash
 # Contoh: update ke rilis stabil terbaru di seri 6.18
