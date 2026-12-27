@@ -1,0 +1,11 @@
+[Unit]
+Description=Auto-rebuild DKMS Wi-Fi drivers (mt7663/mt7668) after kernel update
+After=local-fs.target systemd-udevd.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=900
+ExecStart=/usr/local/sbin/wlan-dkms-selfheal.sh
+
+[Install]
+WantedBy=multi-user.target
