@@ -1,16 +1,44 @@
-# Local OS Tools — `wlan-dkms-selfheal`
+# `wlan-dkms-selfheal`
 
-Draft skrip lokal (di-ignore Git via `.gitignore`) untuk otomatis membangun ulang modul DKMS `mt7663` / `mt7668` secara offline pada boot pertama setelah ganti kernel (mis. `armbian-update` Ophub).
+Utilitas systemd untuk otomatis membangun ulang modul DKMS `mt7663` / `mt7668` secara **offline** pada boot pertama setelah ganti kernel (mis. `armbian-update` Ophub).
 
-## Pemasangan di STB / Image Armbian
+## Prasyarat
+- `dkms` terpasang
+- Kernel headers tersedia di `/lib/modules/$(uname -r)/build/include`
+- Modul `mt7663` dan/atau `mt7668` sudah terdaftar di `/var/lib/dkms/`
+
+## Pemasangan Cepat (tanpa `git`)
 ```bash
+curl -fsSL https://github.com/elsangithub/wlan-dkms-selfheal/archive/refs/heads/main.tar.gz | tar -xz
+sudo ./wlan-dkms-selfheal-main/install.sh
+rm -rf wlan-dkms-selfheal-main
+```
+*(Untuk update ke versi terbaru, ulangi perintah yang sama.)*
+
+## Pemasangan Manual / dari Clone Lokal
+```bash
+git clone https://github.com/elsangithub/wlan-dkms-selfheal.git
+cd wlan-dkms-selfheal
 chmod +x install.sh uninstall.sh
-./install.sh
+sudo ./install.sh
 ```
 
 ## Pencopotan
+Dari folder repo:
 ```bash
-./uninstall.sh
+sudo ./uninstall.sh
+```
+Atau langsung dari GitHub jika folder sudah dihapus:
+```bash
+curl -fsSL https://github.com/elsangithub/wlan-dkms-selfheal/archive/refs/heads/main.tar.gz | tar -xz
+sudo ./wlan-dkms-selfheal-main/uninstall.sh
+rm -rf wlan-dkms-selfheal-main
+```
+
+## Cek Status & Log
+```bash
+systemctl status wlan-dkms-selfheal.service
+tail -n 50 /var/log/wlan-dkms-selfheal.log
 ```
 
 ## Reset jika gagal & sudah diperbaiki
