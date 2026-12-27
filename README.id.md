@@ -17,41 +17,30 @@ Utilitas systemd untuk otomatis membangun ulang modul DKMS `mt7663` / `mt7668` /
 ## Pemasangan Cepat (tanpa `git`)
 ```bash
 curl -fsSL https://github.com/elsangithub/wlan-dkms-selfheal/archive/refs/heads/main.tar.gz | tar -xz
-sudo ./wlan-dkms-selfheal-main/install.sh
+sudo ./wlan-dkms-selfheal-main/manage.sh install
 rm -rf wlan-dkms-selfheal-main
 ```
-*(Untuk update ke versi terbaru, ulangi perintah yang sama.)*
+Folder hasil ekstrak aman langsung dihapus — `manage.sh` ikut menyalin dirinya ke `/usr/local/sbin/wlan-dkms-selfheal`, sehingga nanti bisa dipakai kapan saja untuk cek status, reset, update, maupun uninstall (termasuk offline).
+
+## Penggunaan (Setelah Terpasang)
+Buka menu interaktif:
+```bash
+sudo wlan-dkms-selfheal
+```
+Atau jalankan subcommand langsung:
+```bash
+sudo wlan-dkms-selfheal status      # Cek status service, TARGETS, dan 30 baris log terakhir
+sudo wlan-dkms-selfheal update      # Unduh dan pasang versi terbaru dari GitHub
+sudo wlan-dkms-selfheal reset       # Hapus failure marker kernel aktif & jalankan build sekarang
+sudo wlan-dkms-selfheal uninstall   # Copot service, skrip, marker, dan dirinya sendiri (bisa offline)
+```
 
 ## Pemasangan Manual / dari Clone Lokal
 ```bash
 git clone https://github.com/elsangithub/wlan-dkms-selfheal.git
 cd wlan-dkms-selfheal
-chmod +x install.sh uninstall.sh
-sudo ./install.sh
-```
-
-## Pencopotan
-Dari folder repo:
-```bash
-sudo ./uninstall.sh
-```
-Atau langsung dari GitHub jika folder sudah dihapus:
-```bash
-curl -fsSL https://github.com/elsangithub/wlan-dkms-selfheal/archive/refs/heads/main.tar.gz | tar -xz
-sudo ./wlan-dkms-selfheal-main/uninstall.sh
-rm -rf wlan-dkms-selfheal-main
-```
-
-## Cek Status & Log
-```bash
-systemctl status wlan-dkms-selfheal.service
-tail -n 50 /var/log/wlan-dkms-selfheal.log
-```
-
-## Reset jika gagal & sudah diperbaiki
-```bash
-rm -f /var/lib/wlan-dkms-selfheal.failed-$(uname -r)
-systemctl start wlan-dkms-selfheal.service
+chmod +x manage.sh
+sudo ./manage.sh install
 ```
 
 ## Update / Ganti Kernel (Armbian Ophub, Wi-Fi only)

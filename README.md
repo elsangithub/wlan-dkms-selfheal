@@ -17,41 +17,30 @@ A systemd utility to automatically rebuild `mt7663` / `mt7668` / `rtl8189fs` DKM
 ## Quick Install (without `git`)
 ```bash
 curl -fsSL https://github.com/elsangithub/wlan-dkms-selfheal/archive/refs/heads/main.tar.gz | tar -xz
-sudo ./wlan-dkms-selfheal-main/install.sh
+sudo ./wlan-dkms-selfheal-main/manage.sh install
 rm -rf wlan-dkms-selfheal-main
 ```
-*(To update to the latest version, re-run the same commands.)*
+You can safely delete the extracted folder — `manage.sh` installs itself as `/usr/local/sbin/wlan-dkms-selfheal` so you can manage, inspect, reset, update, or uninstall it anytime.
+
+## Usage (After Install)
+Open the interactive menu:
+```bash
+sudo wlan-dkms-selfheal
+```
+Or run subcommands directly:
+```bash
+sudo wlan-dkms-selfheal status      # Service status, TARGETS, and last 30 log lines
+sudo wlan-dkms-selfheal update      # Download and install the latest version from GitHub
+sudo wlan-dkms-selfheal reset       # Remove failure marker for current kernel and run now
+sudo wlan-dkms-selfheal uninstall   # Remove service, scripts, markers, and itself (works offline)
+```
 
 ## Manual Install / from Local Clone
 ```bash
 git clone https://github.com/elsangithub/wlan-dkms-selfheal.git
 cd wlan-dkms-selfheal
-chmod +x install.sh uninstall.sh
-sudo ./install.sh
-```
-
-## Uninstall
-From the cloned repository folder:
-```bash
-sudo ./uninstall.sh
-```
-Or directly from GitHub if the folder was already removed:
-```bash
-curl -fsSL https://github.com/elsangithub/wlan-dkms-selfheal/archive/refs/heads/main.tar.gz | tar -xz
-sudo ./wlan-dkms-selfheal-main/uninstall.sh
-rm -rf wlan-dkms-selfheal-main
-```
-
-## Check Status & Logs
-```bash
-systemctl status wlan-dkms-selfheal.service
-tail -n 50 /var/log/wlan-dkms-selfheal.log
-```
-
-## Reset After a Failed Build
-```bash
-rm -f /var/lib/wlan-dkms-selfheal.failed-$(uname -r)
-systemctl start wlan-dkms-selfheal.service
+chmod +x manage.sh
+sudo ./manage.sh install
 ```
 
 ## Kernel Update / Switch (Armbian Ophub, Wi-Fi only)
