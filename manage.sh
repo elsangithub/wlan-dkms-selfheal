@@ -12,7 +12,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 require_root() {
     if [ "$(id -u)" -ne 0 ]; then
-        echo "Harus dijalankan sebagai root (gunakan sudo)." >&2
+        echo "Must be run as root (use sudo)." >&2
         exit 1
     fi
 }
@@ -25,7 +25,7 @@ install_from_dir() {
     src_dir="$1"
     for f in wlan-dkms-selfheal.sh wlan-dkms-selfheal.service manage.sh; do
         if [ ! -f "${src_dir}/${f}" ]; then
-            echo "File tidak ditemukan: ${src_dir}/${f}" >&2
+            echo "File not found: ${src_dir}/${f}" >&2
             exit 1
         fi
     done
@@ -42,18 +42,18 @@ install_from_dir() {
 do_install() {
     require_root
     if [ ! -f "${SCRIPT_DIR}/wlan-dkms-selfheal.sh" ] || [ ! -f "${SCRIPT_DIR}/wlan-dkms-selfheal.service" ]; then
-        echo "File sumber tidak ada di ${SCRIPT_DIR}. Jalankan 'wlan-dkms-selfheal update' untuk mengunduh dari GitHub." >&2
+        echo "Source files not found in ${SCRIPT_DIR}. Run 'wlan-dkms-selfheal update' to download from GitHub." >&2
         exit 1
     fi
     install_from_dir "$SCRIPT_DIR"
-    echo "Terpasang: ${SERVICE_NAME} ($(systemctl is-enabled "$SERVICE_NAME"))"
-    echo "Perintah pengelola: sudo wlan-dkms-selfheal"
+    echo "Installed: ${SERVICE_NAME} ($(systemctl is-enabled "$SERVICE_NAME"))"
+    echo "Manager command: sudo wlan-dkms-selfheal"
 }
 
 do_update() {
     require_root
-    command -v curl >/dev/null 2>&1 || { echo "curl tidak ditemukan." >&2; exit 1; }
-    command -v tar >/dev/null 2>&1 || { echo "tar tidak ditemukan." >&2; exit 1; }
+    command -v curl >/dev/null 2>&1 || { echo "curl not found." >&2; exit 1; }
+    command -v tar >/dev/null 2>&1 || { echo "tar not found." >&2; exit 1; }
 
     tmp_dir="$(mktemp -d)"
     cleanup() {
@@ -61,40 +61,40 @@ do_update() {
     }
     trap cleanup EXIT
 
-    echo "Mengunduh versi terbaru dari GitHub..."
+    echo "Downloading latest version from GitHub..."
     curl -fsSL "$REPO_TARBALL" | tar -xz -C "$tmp_dir"
     install_from_dir "${tmp_dir}/wlan-dkms-selfheal-main"
-    echo "Berhasil diperbarui: ${SERVICE_NAME} ($(systemctl is-enabled "$SERVICE_NAME"))"
+    echo "Updated: ${SERVICE_NAME} ($(systemctl is-enabled "$SERVICE_NAME"))"
 }
 
 do_status() {
     if ! is_installed; then
-        echo "Status: Belum terpasang."
+        echo "Status: Not installed."
         return 0
     fi
     echo "Enabled : $(systemctl is-enabled "$SERVICE_NAME" 2>/dev/null || echo unknown)"
     grep '^TARGETS=' "$WORKER_BIN" 2>/dev/null || true
     echo "--- systemctl status ---"
     systemctl status --no-pager "$SERVICE_NAME" 2>/dev/null || true
-    echo "--- log (30 baris terakhir) ---"
+    echo "--- log (last 30 lines) ---"
     if [ -f "$LOG_FILE" ]; then
         tail -n 30 "$LOG_FILE"
     else
-        echo "(belum ada log di ${LOG_FILE})"
+        echo "(no log yet at ${LOG_FILE})"
     fi
 }
 
 do_reset() {
     require_root
     if ! is_installed; then
-        echo "Belum terpasang." >&2
+        echo "Not installed." >&2
         exit 1
     fi
     kver="$(uname -r)"
     rm -f "/var/lib/wlan-dkms-selfheal.failed-${kver}"
-    echo "Marker gagal untuk ${kver} dihapus. Menjalankan ${SERVICE_NAME}..."
+    echo "Removed failure marker for ${kver}. Starting ${SERVICE_NAME}..."
     systemctl start "$SERVICE_NAME"
-    echo "Selesai. Cek log: ${LOG_FILE}"
+    echo "Done. Check log: ${LOG_FILE}"
 }
 
 do_uninstall() {
@@ -105,7 +105,7 @@ do_uninstall() {
           "$MANAGE_BIN" \
           /var/lib/wlan-dkms-selfheal.failed-*
     systemctl daemon-reload
-    echo "Dicopot: ${SERVICE_NAME}"
+    echo "Removed: ${SERVICE_NAME}"
 }
 
 show_menu() {
@@ -113,13 +113,13 @@ show_menu() {
     if is_installed; then
         state="$(systemctl is-enabled "$SERVICE_NAME" 2>/dev/null || echo unknown)"
         targets="$(grep '^TARGETS=' "$WORKER_BIN" 2>/dev/null | cut -d'"' -f2 || echo '-')"
-        echo "Status: Terpasang (${state}) | Target: ${targets}"
-        echo "1) Update (unduh versi terbaru dari GitHub)"
-        echo "2) Status & Log"
-        echo "3) Reset failure marker & jalankan build sekarang"
+        echo "Status: Installed (${state}) | Targets: ${targets}"
+        echo "1) Update (download latest version from GitHub)"
+        echo "2) Status & Logs"
+        echo "3) Reset failure marker & run build now"
         echo "4) Uninstall"
-        echo "0) Keluar"
-        printf "Pilih [0-4]: "
+        echo "0) Exit"
+        printf "Select [0-4]: "
         read -r choice
         case "$choice" in
             1) do_update ;;
@@ -127,18 +127,18 @@ show_menu() {
             3) do_reset ;;
             4) do_uninstall ;;
             0) exit 0 ;;
-            *) echo "Pilihan tidak valid." >&2; exit 1 ;;
+            *) echo "Invalid selection." >&2; exit 1 ;;
         esac
     else
-        echo "Status: Belum terpasang"
+        echo "Status: Not installed"
         echo "1) Install"
-        echo "0) Keluar"
-        printf "Pilih [0-1]: "
+        echo "0) Exit"
+        printf "Select [0-1]: "
         read -r choice
         case "$choice" in
             1) do_install ;;
             0) exit 0 ;;
-            *) echo "Pilihan tidak valid." >&2; exit 1 ;;
+            *) echo "Invalid selection." >&2; exit 1 ;;
         esac
     fi
 }
@@ -151,12 +151,12 @@ case "${1:-}" in
     reset)       do_reset ;;
     uninstall)   do_uninstall ;;
     -h|--help|help)
-        echo "Penggunaan: wlan-dkms-selfheal [install|update|status|reset|uninstall]"
-        echo "Tanpa argumen: membuka menu interaktif."
+        echo "Usage: wlan-dkms-selfheal [install|update|status|reset|uninstall]"
+        echo "Without arguments: opens the interactive menu."
         ;;
     *)
-        echo "Perintah tidak dikenal: $1" >&2
-        echo "Penggunaan: wlan-dkms-selfheal [install|update|status|reset|uninstall]" >&2
+        echo "Unknown command: $1" >&2
+        echo "Usage: wlan-dkms-selfheal [install|update|status|reset|uninstall]" >&2
         exit 1
         ;;
 esac
